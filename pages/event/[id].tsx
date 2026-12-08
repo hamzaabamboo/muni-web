@@ -1,6 +1,7 @@
 import { Box, Button, Flex } from "@chakra-ui/react";
 import {
   fixWeirdNumbering,
+  getApiUrl,
   getWeirdEventType,
   getProxiedUrl,
   mapEvent
@@ -198,7 +199,7 @@ export async function getStaticProps({
 
   const event =
     localEvent ??
-    (await axios.get<Event[]>(`http://www.projectdivar.com/ev?all=True`)).data
+    (await axios.get<Event[]>(getApiUrl("/ev?all=True"))).data
       .map(fixWeirdNumbering)
       .find((e) => e.eventid === Number(id));
 

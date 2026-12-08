@@ -1,8 +1,11 @@
 import axios from "axios";
 import { Leaderboard, LeaderboardConfig } from "types/Leaderboard";
-import { fixWeirdNumbering, getProxiedUrl } from "./utils";
+import { fixWeirdNumbering, getApiUrl } from "./utils";
 
-export const getMiniLeaderboardOverview = async (eventid: number) => {
+export const getMiniLeaderboardOverview = async (
+  eventid: number,
+  server = "jp"
+) => {
   const res = await axios.get<
     {
       eventid: string;
@@ -10,8 +13,10 @@ export const getMiniLeaderboardOverview = async (eventid: number) => {
       leaderboardid: string;
     }[]
   >(
-    getProxiedUrl(
-      `http://www.projectdivar.com/event/leaderboard?eventid=${eventid}&overview=true`
+    getApiUrl(
+      `/event/leaderboard?eventid=${eventid}&overview=true${
+        server === "en" ? "&en=true" : ""
+      }`
     )
   );
   return res.data
@@ -28,18 +33,10 @@ export const getLeaderboardData =
     if (!config) {
       const res = await Promise.all([
         axios.get<Leaderboard>(
-          getProxiedUrl(
-            `http://www.projectdivar.com/eventdata/t20${
-              server === "en" ? "?en=true" : ""
-            }`
-          )
+          getApiUrl(`/eventdata/t20${server === "en" ? "?en=true" : ""}`)
         ),
         axios.get<Leaderboard>(
-          getProxiedUrl(
-            `http://www.projectdivar.com/eventdata/t50${
-              server === "en" ? "?en=true" : ""
-            }`
-          )
+          getApiUrl(`/eventdata/t50${server === "en" ? "?en=true" : ""}`)
         ),
       ]);
       return res
@@ -50,11 +47,11 @@ export const getLeaderboardData =
     } else {
       const res = await Promise.all([
         axios.get<Leaderboard>(
-          getProxiedUrl(
-            `http://www.projectdivar.com/event/leaderboard?leaderboardType=${
+          getApiUrl(
+            `/event/leaderboard?leaderboardType=${
               config.leaderboardType
-            }&leaderboardId=${config.leaderboardId}&${
-              server === "en" ? "?en=true" : ""
+            }&leaderboardId=${config.leaderboardId}${
+              server === "en" ? "&en=true" : ""
             }`
           )
         ),

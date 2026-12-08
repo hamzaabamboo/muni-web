@@ -19,7 +19,13 @@ export const MiniLeaderboardPicker = () => {
   const { lbConfig, setLbConfig } = useContext(MiniLeaderboardContext);
   const [data, setData] = useState<LeaderboardConfig[]>([]);
   const [labelsMap, setLablesMap] = useState<Record<string, any>>();
-  const fn = useCallback(() => getMiniLeaderboardOverview(event?.id), []);
+  const fn = useCallback(
+    () =>
+      event
+        ? getMiniLeaderboardOverview(event.eventid - 2, server)
+        : Promise.resolve([]),
+    [event, server]
+  );
   const fn2 = useCallback(
     () => import("../constants/eventAggregration.json"),
     []
@@ -35,9 +41,10 @@ export const MiniLeaderboardPicker = () => {
   return (
     <HStack flexWrap="wrap">
       {data.map((d, idx) => {
-        const label = labelsMap && d.leaderboardType in labelsMap
-          ? getLabels(labelsMap[d.leaderboardType], d.leaderboardId)
-          : `(${d.leaderboardType}, ${d.leaderboardId})`;
+        const label =
+          labelsMap && d.leaderboardType in labelsMap
+            ? getLabels(labelsMap[d.leaderboardType], d.leaderboardId)
+            : `(${d.leaderboardType}, ${d.leaderboardId})`;
         const isSelected =
           d.leaderboardType === lbConfig?.leaderboardType &&
           d.leaderboardId === lbConfig?.leaderboardId;
@@ -60,6 +67,6 @@ const getLabels = (map: IEventAggregationMap, id?: number) => {
     case "MainAddPoint":
       return "Overall";
     default:
-      return `${map?.pointTypeName ?? ''}${id !== 0 ? ` ${id}` : ""}`;
+      return `${map?.pointTypeName ?? ""}${id !== 0 ? ` ${id}` : ""}`;
   }
 };

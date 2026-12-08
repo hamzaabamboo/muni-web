@@ -1,8 +1,9 @@
 import { ChevronRightIcon } from "@chakra-ui/icons";
 import { Box, Divider, Flex, Image, Select, Text } from "@chakra-ui/react";
-import { fixWeirdNumbering, mapEvent } from "api/utils";
+import { fixWeirdNumbering, getApiUrl, mapEvent } from "api/utils";
 import axios from "axios";
 import { EventDetails } from "components/EventDetails";
+import { readdir } from "fs/promises";
 import { DateTime } from "luxon";
 import Link from "next/link";
 import { join } from "path";
@@ -17,11 +18,12 @@ interface AllEventsPageProps {
     withData: Event[];
     withoutData: Event[];
     noAssets: Event[];
+    archived: number[];
   };
 }
 export const getStaticProps = async () => {
   const sigEvents = (
-    await axios.get<Event[]>(`http://www.projectdivar.com/ev?all=true&en=true`)
+    await axios.get<Event[]>(getApiUrl("/ev?all=true&en=true"))
   ).data.map(fixWeirdNumbering);
 
   const sigEventIds = sigEvents.map((d) => d.eventid);
@@ -31,6 +33,10 @@ export const getStaticProps = async () => {
   );
   const events = (JSON.parse(decrypted) as RawEvent[]).map(mapEvent);
 
+  const archived = (
+    await readdir(join(__dirname, "../../../../data/en/results"))
+  ).map(Number);
+
   return {
     props: {
       server: "en",
@@ -39,7 +45,8 @@ export const getStaticProps = async () => {
         withoutData: events.filter((e) => !sigEventIds.includes(e.id)),
         noAssets: sigEvents.filter(
           (e) => !events.some((a) => a.eventid === e.eventid)
-        )
+        ),
+        archived
       },
       isStatic: true,
       head: {
@@ -50,7 +57,7 @@ export const getStaticProps = async () => {
 };
 const allEventTypes = ["Medley", "Poker", "Bingo", "Raid"];
 const AllEvents: FC<PageProps<AllEventsPageProps>> = ({ allEvents }) => {
-  const { withData, withoutData, noAssets } = allEvents;
+  const { withData, withoutData, noAssets, archived } = allEvents;
   const [eventType, selectEventType] = useState<string>("All");
 
   const withDataFiltered = useMemo(() => {
@@ -106,58 +113,65 @@ const AllEvents: FC<PageProps<AllEventsPageProps>> = ({ allEvents }) => {
             (e) => DateTime.fromISO(e.startdate).diffNow().as("second") < 0
           )
           .map((p: Event & { assets?: boolean }) => {
-            return (
+            const isOngoing =
+              DateTime.fromISO(p.enddate).diffNow().as("second") > 0;
+            const hasPage = isOngoing || archived.includes(p.eventid);
+            const row = (
+              <Flex
+                flexDirection="column"
+                cursor={hasPage ? "pointer" : "default"}
+              >
+                <Flex
+                  px={2}
+                  py={4}
+                  justifyContent="space-between"
+                  alignItems="center"
+                >
+                  <Flex
+                    w="full"
+                    flexDirection={["column", null, "row"]}
+                    justifyContent="space-between"
+                  >
+                    <Box order={[1, null, 0]}>
+                      <Text fontSize="2xl" fontWeight="bold">
+                        {p.name}
+                      </Text>
+                      <EventDetails event={p} />
+                    </Box>
+                    {p.assets && (
+                      <Box
+                        h={["unset", null, "80px"]}
+                        order={[0, null, 1]}
+                        margin={["0 auto", null, "auto 0"]}
+                      >
+                        <Image
+                          src={getAbsolutePath(
+                            `/images/events/banner/${p.eventid}.png`
+                          )}
+                          w={["full", null, "unset"]}
+                          h="auto"
+                          maxH={["unset", null, "full"]}
+                          maxW="full"
+                        />
+                      </Box>
+                    )}
+                  </Flex>
+                  <Box visibility={hasPage ? "visible" : "hidden"}>
+                    <ChevronRightIcon boxSize={8} />
+                  </Box>
+                </Flex>
+                <Divider color="gray.200" />
+              </Flex>
+            );
+            return hasPage ? (
               <Link
-                href={
-                  DateTime.fromISO(p.enddate).diffNow().as("second") > 0
-                    ? `/en`
-                    : `/en/event/${p.eventid}`
-                }
+                href={isOngoing ? `/en` : `/en/event/${p.eventid}`}
                 key={p.id}
               >
-                <Flex flexDirection="column" cursor="pointer">
-                  <Flex
-                    px={2}
-                    py={4}
-                    justifyContent="space-between"
-                    alignItems="center"
-                  >
-                    <Flex
-                      w="full"
-                      flexDirection={["column", null, "row"]}
-                      justifyContent="space-between"
-                    >
-                      <Box order={[1, null, 0]}>
-                        <Text fontSize="2xl" fontWeight="bold">
-                          {p.name}
-                        </Text>
-                        <EventDetails event={p} />
-                      </Box>
-                      {p.assets && (
-                        <Box
-                          h={["unset", null, "80px"]}
-                          order={[0, null, 1]}
-                          margin={["0 auto", null, "auto 0"]}
-                        >
-                          <Image
-                            src={getAbsolutePath(
-                              `/images/events/banner/${p.eventid}.png`
-                            )}
-                            w={["full", null, "unset"]}
-                            h="auto"
-                            maxH={["unset", null, "full"]}
-                            maxW="full"
-                          />
-                        </Box>
-                      )}
-                    </Flex>
-                    <Box>
-                      <ChevronRightIcon boxSize={8} />
-                    </Box>
-                  </Flex>
-                  <Divider color="gray.200" />
-                </Flex>
+                {row}
               </Link>
+            ) : (
+              <Fragment key={p.id}>{row}</Fragment>
             );
           })}
       </Box>

@@ -11,7 +11,8 @@
     "format:fix": "prettier --fix ./src/**/*.{ts,tsx}",
     "lint": "tsc && eslint ./src/**/*.{ts,tsx}",
     "lint:fix": "eslint --fix ./src/**/*.{ts,tsx}",
-    "update": "yarn esm-ts-node scripts/yankAssets.ts && yarn esm-ts-node scripts/pullEventData.ts"
+    "pull:events": "ts-node --transpile-only -O '{\"module\":\"commonjs\"}' scripts/pullEventData.ts",
+    "update": "yarn esm-ts-node scripts/yankAssets.ts && yarn pull:events"
   },
   "dependencies": {
     "@chakra-ui/icons": "^2.2.4",

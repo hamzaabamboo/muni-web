@@ -1,6 +1,11 @@
 import { DateTime } from "luxon";
 import { RawEvent, Event, EventType } from "types/Event";
 
+export const getApiUrl = (path: string) =>
+  (
+    process.env.NEXT_PUBLIC_EVENT_API_URL || "https://150-136-80-37.sslip.io"
+  ).replace(/\/$/, "") + path;
+
 export const getProxiedUrl = (url: string) => {
   if (process.env.NODE_ENV === "development")
     return (

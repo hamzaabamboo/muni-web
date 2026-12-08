@@ -1,17 +1,28 @@
 name: Build and Deploy
-on: [push]
+on:
+  push:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: muni-deploy-${{ github.ref }}
+permissions:
+  contents: write
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NEXT_PUBLIC_EVENT_API_URL: ${{ vars.NEXT_PUBLIC_EVENT_API_URL }}
     defaults:
       run:
         working-directory: ./
 
     steps:
       - name: Checkout 🛎️
-        uses: actions/checkout@v2 # If you're using actions/checkout@v2 you must set persist-credentials to false in most cases for the deployment to work correctly.
+        uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          ref: ${{ github.ref }}
 
       - name: Cache  💾
         uses: actions/cache@v4
@@ -34,7 +45,39 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Archive ended events
+        id: archive
+        continue-on-error: true
+        run: pnpm pull:events
+        env:
+          MAGIC: ${{ secrets.MAGIC }}
+
+      - name: Detect archive changes
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/results data/en/results
+          if git diff --cached --quiet; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+          deployed_revision=$(gh api "repos/$GITHUB_REPOSITORY/contents/.source-revision?ref=gh-pages" -H 'Accept: application/vnd.github.raw+json' 2>/dev/null || true)
+          if git diff --cached --quiet && [ "$deployed_revision" = "$(git rev-parse HEAD)" ]; then
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Preserve completed event archives
+        if: github.ref == 'refs/heads/main' && steps.changes.outputs.changed == 'true'
+        run: |
+          git -c user.name='Tanyawat Vittayapalotai' -c user.email='hamzaabamboo@gmail.com' commit -m 'chore: archive completed events'
+          git push origin HEAD:main
+
       - name: Build static files
+        if: github.event_name != 'schedule' || steps.changes.outputs.deploy == 'true'
         run: pnpm build:static
         env:
           DEPLOY_TARGET: "gh-pages"
@@ -42,13 +85,21 @@ jobs:
           CI: false
           MAGIC: ${{ secrets.MAGIC }}
 
-      - run: touch out/.nojekyll
+      - name: Record deployed revision
+        if: github.event_name != 'schedule' || steps.changes.outputs.deploy == 'true'
+        run: |
+          touch out/.nojekyll
+          git rev-parse HEAD > out/.source-revision
 
       - name: Deploy 🚀
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || steps.changes.outputs.deploy == 'true')
         uses: JamesIves/github-pages-deploy-action@3.6.2
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: gh-pages # The branch the action should deploy to.
           FOLDER: out # The folder the action should deploy.
           CLEAN: true # Automatically remove deleted files from the deploy branch
+
+      - name: Report archive failures
+        if: always() && steps.archive.outcome == 'failure'
+        run: exit 1
