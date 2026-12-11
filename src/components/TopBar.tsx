@@ -11,6 +11,7 @@ import { useContext } from "react";
 import { ServerContext } from "src/contexts/ServerProvider";
 import { useBGColor } from "src/theme/hooks";
 import { getAbsolutePath } from "utils/assets";
+import { ServerSwitcher } from "./ServerSwitcher";
 
 export const TopBar = () => {
   const { colorMode, toggleColorMode } = useColorMode();
@@ -50,35 +51,15 @@ export const TopBar = () => {
               onChange={() => toggleColorMode?.()}
             ></Switch>
           </Text>
-        
-            <Link
-                href={getAbsolutePath(server === "en" ? "/en/event": "/event")}
-                _hover={{ textDecor: "none" }}
-                as="a"
-              >
-                <Text fontSize="lg">View all events</Text>
-              </Link>
-              {server === "en" ? (
-            <>
-              <Link
-                href={getAbsolutePath("/")}
-                _hover={{ textDecor: "none" }}
-                as="a"
-              >
-                <Text fontSize="lg">JP</Text>
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link
-                href={getAbsolutePath("/en")}
-                _hover={{ textDecor: "none" }}
-                as="a"
-              >
-                <Text fontSize="lg">EN</Text>
-              </Link>
-            </>
-          )}
+
+          <Link
+            href={getAbsolutePath(server === "en" ? "/en/event" : "/event")}
+            _hover={{ textDecor: "none" }}
+            as="a"
+          >
+            <Text fontSize="lg">View all events</Text>
+          </Link>
+          <ServerSwitcher />
         </HStack>
       </Flex>
     </Box>
