@@ -18,7 +18,7 @@ export default function Home() {
       <Navigation />
       <Box px={2} w="full">
         <MiniLeaderboardProvider>
-          <MiniLeaderboardPicker />
+          <MiniLeaderboardPicker mode="event" />
           <MiniLeaderboard />
         </MiniLeaderboardProvider>
       </Box>

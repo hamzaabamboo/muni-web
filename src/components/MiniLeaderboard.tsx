@@ -35,7 +35,10 @@ export const MiniLeaderboard: FC<LeaderboardProps> = ({
 }) => {
   const { colorMode } = useColorMode();
   const breakpoint = useBreakpoint();
-  const { lbData } = useContext(MiniLeaderboardContext);
+  const { lbData, lbConfig } = useContext(MiniLeaderboardContext);
+
+  // No board picked (none exist for this event, or still loading): show nothing.
+  if (!lbConfig) return null;
 
   if (!lbData) return <CenteredSpinner />;
 

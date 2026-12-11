@@ -23,7 +23,8 @@ ctx.onmessage = ({
   const { points, interval, event } = data;
   const diff = groupBy(points, (p) => p.rank as Tier);
   for (const group in diff) {
-    if (!(group in allTiers)) continue;
+    // `in` would check array indexes, not tier values; group is a string key.
+    if (!allTiers.includes(Number(group) as Tier)) continue;
     diff[Number(group) as Tier] = diff[Number(group) as Tier]
       .sort(
         (a, b) =>
@@ -45,7 +46,8 @@ ctx.onmessage = ({
         rank: Number(group) as Tier,
         points: sum(point, (d) => d.points),
         date: date,
-        playerid: point[0].playerid,
+        // A time slot with no data points has no player.
+        playerid: point[0]?.playerid,
       };
     });
   }
