@@ -1,9 +1,11 @@
-import { TextProps, Text } from "@chakra-ui/react";
+import { TextProps, Text, useColorModeValue } from "@chakra-ui/react";
 import { memo, useMemo } from "react";
 import { Tier as ITier } from "types/Leaderboard";
 
 const Tier: React.FC<{ tier: ITier; children: React.ReactNode }> = memo(
   ({ tier, children }) => {
+    // Bronze that stays readable on the red/yellow live-update row colors.
+    const bronze = useColorModeValue("#7B4A1E", "#E8B98A");
     const styles: Partial<TextProps> = useMemo(() => {
       switch (tier) {
         case 1:
@@ -11,7 +13,7 @@ const Tier: React.FC<{ tier: ITier; children: React.ReactNode }> = memo(
         case 2:
           return { fontSize: "xl", fontWeight: "bold", color: "gray.400" };
         case 3:
-          return { fontSize: "xl", fontWeight: "bold", color: "red.800" };
+          return { fontSize: "xl", fontWeight: "bold", color: bronze };
         case 10:
         case 50:
         case 100:
@@ -27,7 +29,7 @@ const Tier: React.FC<{ tier: ITier; children: React.ReactNode }> = memo(
         default:
           return {};
       }
-    }, [tier]);
+    }, [tier, bronze]);
     return <Text {...styles}>{children || tier}</Text>;
   }
 );
