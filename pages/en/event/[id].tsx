@@ -2,7 +2,6 @@ import { Box, Button, Flex } from "@chakra-ui/react";
 import {
   fixWeirdNumbering,
   getApiUrl,
-  getProxiedUrl,
   getWeirdEventType,
   mapEvent
 } from "api/utils";
@@ -144,36 +143,10 @@ export default function GraphPage(props: PageProps<EventPageProps>) {
                 />
 
                 <TierSelector />
-                <Box
-                  w="full"
-                  position="relative"
-                  display={["none", null, null, "block"]}
-                >
-                  <img
-                    src={getProxiedUrl(
-                      `http://projectdivar.com:8080/event/t20_${
-                        event.eventid - 2
-                      }.png`
-                    )}
-                  />
-                </Box>
               </Flex>
               <Flex flex={1}>
                 <AfterEventLeaderboard />
               </Flex>
-              <Box
-                w="full"
-                position="relative"
-                display={["block", null, null, "none"]}
-              >
-                <img
-                  src={getProxiedUrl(
-                    `http://projectdivar.com:8080/event/t20_${
-                      event.eventid - 2
-                    }.png`
-                  )}
-                />
-              </Box>
             </Flex>
           </AnalysisProvider>
         </LeaderboardProvider>
