@@ -28,7 +28,7 @@ import { LeaderboardProvider } from "src/contexts/LeaderboardContext";
 import { Event, RawEvent } from "types/Event";
 import { LeaderboardEntry, LeaderboardPoint } from "types/Leaderboard";
 import { PageProps } from "types/PageProps";
-import { getAbsolutePath } from "utils/assets";
+import { getEventImage } from "utils/eventImages";
 import { decrypt } from "utils/encryption";
 import { useSize } from "web-api-hooks";
 
@@ -204,16 +204,13 @@ export async function getStaticProps({
       head: {
         url: `https://hamzaabamboo.github.io/muni-web/event/${event.eventid}`,
         image: [
-          getAbsolutePath(`/images/events/og_banner/${event.eventid}.png`),
-          getAbsolutePath(`/images/events/banner/${event.eventid}.png`),
-          getAbsolutePath(`/images/events/logo/${event.eventid}.png`)
+          getEventImage(event.eventid, "banner", "jp"),
+          getEventImage(event.eventid, "logo", "jp")
         ],
         description: desc,
         title: `Create むに web | ${event.name}`
       },
-      backgroundImage: getAbsolutePath(
-        `/images/events/background/${event.eventid}.jpg`
-      )
+      backgroundImage: getEventImage(event.eventid, "background", "jp")
     }
   };
 }

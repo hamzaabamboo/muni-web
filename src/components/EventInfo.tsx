@@ -1,13 +1,15 @@
-import { Flex, Text, Image, Box } from "@chakra-ui/react";
+import { Flex, Text, Box } from "@chakra-ui/react";
 import { DateTime } from "luxon";
 import { useRouter } from "next/router";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { EventContext } from "src/contexts/EventContext";
-import { getAbsolutePath } from "utils/assets";
+import { ServerContext } from "src/contexts/ServerProvider";
 import { EventDetails } from "./EventDetails";
+import { EventImage } from "./EventImage";
 
 export const EventInfo = () => {
   const { event } = useContext(EventContext);
+  const { server } = useContext(ServerContext);
 
   if (!event) return null;
 
@@ -35,8 +37,10 @@ export const EventInfo = () => {
           )}
         </Flex>
         <Box h="120" margin={["0 auto", null, "auto 0"]} order={[1, null, 2]}>
-          <Image
-            src={getAbsolutePath(`/images/events/logo/${event.eventid}.png`)}
+          <EventImage
+            eventid={event.eventid}
+            kind="logo"
+            server={server ?? "jp"}
             maxH="full"
             maxW="full"
           />

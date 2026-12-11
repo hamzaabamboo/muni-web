@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { Event } from "types/Event";
-import { getAbsolutePath } from "utils/assets";
+import { getEventImage } from "utils/eventImages";
 import { ServerContext } from "./ServerProvider";
 import { ThemeContext } from "./ThemeContext";
 
@@ -31,11 +31,9 @@ export const EventProvider: React.FC<{
 
   useEffect(() => {
     if (res) {
-      setBgImage(
-        getAbsolutePath(`/images/events/background/${res.eventid}.jpg`)
-      );
+      setBgImage(getEventImage(res.eventid, "background", server ?? "jp"));
     }
-  }, [res]);
+  }, [res, server]);
 
   return (
     <EventContext.Provider value={{ event: res }}>

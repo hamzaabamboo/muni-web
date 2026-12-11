@@ -1,8 +1,9 @@
 import { ChevronRightIcon } from "@chakra-ui/icons";
-import { Box, Divider, Flex, Image, Select, Text } from "@chakra-ui/react";
+import { Box, Divider, Flex, Select, Text } from "@chakra-ui/react";
 import { fixWeirdNumbering, getApiUrl, mapEvent } from "api/utils";
 import axios from "axios";
 import { EventDetails } from "components/EventDetails";
+import { EventImage } from "components/EventImage";
 import { readdir } from "fs/promises";
 import { DateTime } from "luxon";
 import Link from "next/link";
@@ -10,7 +11,6 @@ import { join } from "path";
 import { FC, Fragment, useMemo, useState } from "react";
 import { Event, RawEvent } from "types/Event";
 import { PageProps } from "types/PageProps";
-import { getAbsolutePath } from "utils/assets";
 import { decrypt } from "utils/encryption";
 
 interface AllEventsPageProps {
@@ -138,23 +138,21 @@ const AllEvents: FC<PageProps<AllEventsPageProps>> = ({ allEvents }) => {
                       </Text>
                       <EventDetails event={p} />
                     </Box>
-                    {p.assets && (
-                      <Box
-                        h={["unset", null, "80px"]}
-                        order={[0, null, 1]}
-                        margin={["0 auto", null, "auto 0"]}
-                      >
-                        <Image
-                          src={getAbsolutePath(
-                            `/images/events/banner/${p.eventid}.png`
-                          )}
-                          w={["full", null, "unset"]}
-                          h="auto"
-                          maxH={["unset", null, "full"]}
-                          maxW="full"
-                        />
-                      </Box>
-                    )}
+                    <Box
+                      h={["unset", null, "80px"]}
+                      order={[0, null, 1]}
+                      margin={["0 auto", null, "auto 0"]}
+                    >
+                      <EventImage
+                        eventid={p.eventid}
+                        kind="banner"
+                        server="en"
+                        w={["full", null, "unset"]}
+                        h="auto"
+                        maxH={["unset", null, "full"]}
+                        maxW="full"
+                      />
+                    </Box>
                   </Flex>
                   <Box visibility={hasPage ? "visible" : "hidden"}>
                     <ChevronRightIcon boxSize={8} />
@@ -204,10 +202,10 @@ const AllEvents: FC<PageProps<AllEventsPageProps>> = ({ allEvents }) => {
                       order={[0, null, 1]}
                       margin={["0 auto", null, "auto 0"]}
                     >
-                      <Image
-                        src={getAbsolutePath(
-                          `/images/events/banner/${p.eventid}.png`
-                        )}
+                      <EventImage
+                        eventid={p.eventid}
+                        kind="banner"
+                        server="en"
                         w={["full", null, "unset"]}
                         h="auto"
                         maxH={["unset", null, "full"]}

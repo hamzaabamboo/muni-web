@@ -1,18 +1,39 @@
-import { fixWeirdNumbering, getWeirdEventType } from "../src/api/utils";
+import { getWeirdEventType } from "../src/api/utils";
 import axios from "axios";
 import { createCanvas, loadImage } from "canvas";
 import { max } from "lodash";
 import { DateTime } from "luxon";
-import { join } from "path";
 import { Event } from "../src/@types/Event";
+import { DJServer } from "../src/@types/Server";
+import { EventImageKind, getEventImage } from "../src/utils/eventImages";
 
-export const generateEventBanner = async (event: Event) => {
-  const { id } = event;
-  const imgUrl = join(__dirname, `../public/images/events/banner/${id}.png`);
-  const bgUrl = join(__dirname, `../public/images/events/background/${id}.jpg`);
-  const img = await loadImage(imgUrl);
-  const bg = await loadImage(bgUrl);
-  console.log(event.eventid, "done");
+// Downloads one of the event's images from d4dj-images. EN events without their own art use
+// the JP image for the same event number, like the site does.
+const loadEventImage = async (
+  eventid: number,
+  kind: EventImageKind,
+  server: DJServer
+) => {
+  const servers: DJServer[] = server === "en" ? ["en", "jp"] : ["jp"];
+  for (const s of servers) {
+    const url = getEventImage(eventid, kind, s);
+    const res = await axios.get<ArrayBuffer>(url, {
+      responseType: "arraybuffer",
+      validateStatus: (status) => status === 200 || status === 404
+    });
+    if (res.status === 200) return loadImage(Buffer.from(res.data));
+  }
+  throw new Error(`No ${kind} image for ${server} event ${eventid}`);
+};
+
+// Builds the share (og:image) banner for an event: its banner over its darkened background,
+// with the name and dates underneath. Returns a PNG stream.
+export const generateEventBanner = async (
+  event: Event,
+  server: DJServer = "jp"
+) => {
+  const img = await loadEventImage(event.eventid, "banner", server);
+  const bg = await loadEventImage(event.eventid, "background", server);
   const width = max([612, img.width]);
   const height = 315;
   const canvas = createCanvas(width, height);
