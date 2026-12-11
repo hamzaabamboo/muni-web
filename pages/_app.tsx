@@ -29,11 +29,11 @@ function MyApp({
   return (
     <>
       <Head>
-        <title>{title || "Create むに App"}</title>
+        <title>{title || "Muni Web"}</title>
         <link rel="icon" href={getAbsolutePath("/favicon.ico")} />
         <meta property="og:type" content={"website"} />
-        <meta property="og:title" content={title || "Create むに App"} />
-        <meta property="og:site_name" content={"Create むに App"} />
+        <meta property="og:title" content={title || "Muni Web"} />
+        <meta property="og:site_name" content={"Muni Web"} />
         <meta
           property="og:url"
           content={url || "https://hamzaabamboo.github.io/muni-web"}
@@ -64,7 +64,7 @@ function MyApp({
             getAbsolutePath("/images/munihappy.png")
           }
         />
-        <meta name="twitter:title" content={title || "Create むに App"} />
+        <meta name="twitter:title" content={title || "Muni Web"} />
         <meta
           name="twitter:description"
           content={description || "Munimunimunimunimuni"}

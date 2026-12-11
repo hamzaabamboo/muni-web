@@ -211,7 +211,7 @@ export async function getStaticProps({
           getEventImage(event.eventid, "logo", "en")
         ],
         description: desc,
-        title: `Create むに web | ${event.name}`
+        title: `Muni Web | ${event.name}`
       },
       backgroundImage: getEventImage(event.eventid, "background", "en")
     }

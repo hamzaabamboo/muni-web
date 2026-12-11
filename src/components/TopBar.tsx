@@ -34,16 +34,7 @@ export const TopBar = () => {
             fontWeight="bold"
             px={2}
           >
-            {server === "en" ? (
-              <>Towa Web EN</>
-            ) : (
-              <>
-                <Text as="span" textDecor="line-through" color="red.400">
-                  Muni
-                </Text>{" "}
-                Towa Web (Please give me a proper name)
-              </>
-            )}
+            {server === "en" ? "Muni Web EN" : "Muni Web"}
           </Text>
         </Link>
         <HStack

@@ -7,7 +7,9 @@ import {
 import Link from "next/link";
 
 export const Announcements = () => {
-  // return null;
+  // Hidden for now. Remove this line to show the announcement below again.
+  return null;
+  // eslint-disable-next-line no-unreachable
   return (
     <Alert status="info" my={2}>
       <AlertTitle mr={2}>Announcement</AlertTitle>

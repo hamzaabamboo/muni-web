@@ -21,7 +21,7 @@ export const getStaticProps = async () => {
     props: {
       server: "en",
       head: {
-        title: `Create むに web | Groovy Mix EN server`,
+        title: `Muni Web | Groovy Mix EN server`,
       },
     } as PageProps,
   };

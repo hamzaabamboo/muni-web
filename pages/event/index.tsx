@@ -47,7 +47,7 @@ export const getStaticProps = async () => {
       },
       isStatic: true,
       head: {
-        title: `Create むに web | All Events`
+        title: `Muni Web | All Events`
       }
     } as PageProps<AllEventsPageProps>
   };
