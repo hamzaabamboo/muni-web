@@ -64,7 +64,19 @@ jobs:
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
           deployed_revision=$(gh api "repos/$GITHUB_REPOSITORY/contents/.source-revision?ref=gh-pages" -H 'Accept: application/vnd.github.raw+json' 2>/dev/null || true)
-          if git diff --cached --quiet && [ "$deployed_revision" = "$(git rev-parse HEAD)" ]; then
+          # The events lists only show events that had started when the site was built, so
+          # rebuild once a new event starts. If the API can't be read, this check is skipped.
+          events_changed=false
+          if node scripts/startedEvents.mjs > "$RUNNER_TEMP/started-events"; then
+            deployed_events=$(gh api "repos/$GITHUB_REPOSITORY/contents/.started-events?ref=gh-pages" -H 'Accept: application/vnd.github.raw+json' 2>/dev/null || true)
+            if [ "$deployed_events" != "$(cat "$RUNNER_TEMP/started-events")" ]; then
+              events_changed=true
+              echo 'A new event has started since the last deploy.'
+            fi
+          else
+            rm -f "$RUNNER_TEMP/started-events"
+          fi
+          if git diff --cached --quiet && [ "$deployed_revision" = "$(git rev-parse HEAD)" ] && [ "$events_changed" = false ]; then
             echo 'deploy=false' >> "$GITHUB_OUTPUT"
           else
             echo 'deploy=true' >> "$GITHUB_OUTPUT"
@@ -90,6 +102,9 @@ jobs:
         run: |
           touch out/.nojekyll
           git rev-parse HEAD > out/.source-revision
+          if [ -f "$RUNNER_TEMP/started-events" ]; then
+            cp "$RUNNER_TEMP/started-events" out/.started-events
+          fi
 
       - name: Deploy 🚀
         if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || steps.changes.outputs.deploy == 'true')
