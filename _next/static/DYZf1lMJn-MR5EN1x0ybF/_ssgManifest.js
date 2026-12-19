@@ -1,1 +1,0 @@
-self.__SSG_MANIFEST=new Set(["\u002Fevent","\u002Ftowaland","\u002Fen\u002Fdaily","\u002Fen\u002Fleaderboards","\u002Fen\u002Fevent","\u002Fen\u002Fgraph","\u002Fen\u002Fplayer","\u002Fen\u002Fanalyze","\u002Fen","\u002Fen\u002Flive","\u002Fevent\u002F[id]","\u002Fen\u002Fevent\u002F[id]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()
