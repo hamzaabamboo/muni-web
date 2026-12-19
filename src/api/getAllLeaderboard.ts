@@ -10,5 +10,8 @@ export const getAllLeaderboard = (server = "jp") => async (event: number) => {
       }`
     )
   );
-  return res.data.sort((a, b) => a.id - b.id).map(fixWeirdNumbering);
+  // The API sends no id; sort by time so points are in the order they were recorded.
+  return res.data
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+    .map(fixWeirdNumbering);
 };

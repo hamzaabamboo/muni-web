@@ -1,5 +1,4 @@
 import { tierBorders } from "constants/tierborder";
-import { isoParse } from "d3-time-format";
 import { useLocalStorage } from "hooks/useLocalstorage";
 import {
   createContext,
@@ -16,6 +15,10 @@ import { LeaderboardPoint, Tier } from "types/Leaderboard";
 import { GraphContext } from "./GraphContext";
 
 const THRESHOLD = 0.69;
+
+// Oldest first. Lines are drawn in this order, so it must be by time, not by rank.
+const byDate = (a: LeaderboardPoint, b: LeaderboardPoint) =>
+  Date.parse(a.date) - Date.parse(b.date);
 
 export const GraphDisplayContext = createContext<{
   points?: LeaderboardPoint[];
@@ -61,10 +64,10 @@ export const GraphDisplayProvider: FC<{
               (p.playerid && compareTwoStrings(f, p.playerid) > THRESHOLD)
           )
         )
-        .sort((b, a) => (isoParse(b.date) > isoParse(a.date) ? 0 : 1));
+        .sort(byDate);
     return data
       .filter((f) => displayTier.includes(f.rank as Tier))
-      .sort((b, a) => (isoParse(b.date) > isoParse(a.date) ? 0 : 1));
+      .sort(byDate);
   }, [data, displayTier, playerFilters]);
 
   return (

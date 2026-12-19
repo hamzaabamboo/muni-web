@@ -370,11 +370,9 @@ export const Graph = ({
         .select(".yAxis")
         .transition()
         .duration(withTransition ? ANIMATION_SPEED : 0)
-        .call(
-          isSmall
-            ? yAxis.current.tickFormat((d) => formatPoints(d))
-            : (yAxis.current as any)
-        );
+        // Short labels (140M) at every size: full numbers like 140,000,000 are wider
+        // than the left margin and get cut off.
+        .call(yAxis.current.tickFormat((d) => formatPoints(d as number)) as any);
     },
     [height, width, isSmall, colorMode]
   );
