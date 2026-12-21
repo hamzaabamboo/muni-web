@@ -59,14 +59,30 @@ const deserialize = (data: unknown[][]) => {
   });
 };
 
+// Owns its size tracker, so it measures again each time it is shown.
+// When the page held it, switching to Rate and back left it watching the
+// removed box, stuck at 0x0 with an endless spinner.
+const PointGraph = ({ graphFlags }: { graphFlags: GraphFlags }) => {
+  const graphRef = useRef<HTMLDivElement>(null);
+  const [width, height] = useSize(graphRef);
+  return (
+    <Box ref={graphRef} minH="600px">
+      <ScoreGraph
+        width={width}
+        height={height}
+        graphFlags={graphFlags}
+        isSmall
+      />
+    </Box>
+  );
+};
+
 interface EventPageProps {
   event: Event;
   points: LeaderboardPoint[];
 }
 export default function GraphPage(props: PageProps<EventPageProps>) {
   const { event, points } = props;
-  const graphRef = useRef<HTMLDivElement>(null);
-  const [width, height] = useSize(graphRef);
   const [graphMode, setGraphMode] = useState<"point" | "rate">("point");
   const [graphFlags, setGraphFlags] = useLocalStorage<GraphFlags>(
     "graphFlags",
@@ -123,14 +139,7 @@ export default function GraphPage(props: PageProps<EventPageProps>) {
                   </Button>
                 </Flex>
                 {graphMode === "point" ? (
-                  <Box ref={graphRef} minH="600px">
-                    <ScoreGraph
-                      width={width}
-                      height={height}
-                      graphFlags={graphFlags}
-                      isSmall
-                    />
-                  </Box>
+                  <PointGraph graphFlags={graphFlags} />
                 ) : (
                   <>
                     <RateGraph graphFlags={graphFlags} />
