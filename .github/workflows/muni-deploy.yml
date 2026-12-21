@@ -108,12 +108,14 @@ jobs:
 
       - name: Deploy 🚀
         if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || steps.changes.outputs.deploy == 'true')
-        uses: JamesIves/github-pages-deploy-action@3.6.2
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BRANCH: gh-pages # The branch the action should deploy to.
-          FOLDER: out # The folder the action should deploy.
-          CLEAN: true # Automatically remove deleted files from the deploy branch
+          branch: gh-pages # The branch the action should deploy to.
+          folder: out # The folder the action should deploy.
+          clean: true # Automatically remove deleted files from the deploy branch
+          # Replace gh-pages with one fresh commit each deploy. Every build rewrites
+          # ~3.5 GB, so keeping old deploys as history made the branch huge to fetch.
+          single-commit: true
 
       - name: Report archive failures
         if: always() && steps.archive.outcome == 'failure'
