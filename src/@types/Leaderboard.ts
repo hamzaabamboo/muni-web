@@ -1,4 +1,5 @@
 export type LeaderboardConfig = {
+  eventid: number;
   leaderboardType: number;
   leaderboardId: number;
 };
