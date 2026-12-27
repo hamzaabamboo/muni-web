@@ -6,6 +6,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { getFallbackImage } from "utils/eventImages";
 
 export const ThemeContext = createContext<{
   bgImage?: string;
@@ -34,6 +35,17 @@ export const ThemeProvider = ({
       _setBgImage(defaultImage);
     }
   }, [defaultImage]);
+
+  useEffect(() => {
+    const fallback = bgImage && getFallbackImage(bgImage);
+    if (!fallback) return;
+    const probe = new Image();
+    probe.onerror = () => _setBgImage(fallback);
+    probe.src = bgImage;
+    return () => {
+      probe.onerror = null;
+    };
+  }, [bgImage]);
 
   return (
     <ThemeContext.Provider value={{ bgImage, setBgImage }}>

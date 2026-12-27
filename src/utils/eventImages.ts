@@ -31,3 +31,9 @@ export const getEventImageSources = (
   server === "en"
     ? [getEventImage(eventid, kind, "en"), getEventImage(eventid, kind, "jp")]
     : [getEventImage(eventid, kind, "jp")];
+
+// The JP art for the same event, for an EN image that does not exist.
+export const getFallbackImage = (src: string) => {
+  const fallback = src.replace("/events/en/", "/events/jp/");
+  return fallback === src ? undefined : fallback;
+};
