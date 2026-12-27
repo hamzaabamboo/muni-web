@@ -162,8 +162,14 @@ const AllEvents: FC<PageProps<AllEventsPageProps>> = ({
               </Flex>
             );
             return hasPage ? (
-              <Link href={isOngoing ? `/` : `/event/${p.eventid}`} key={p.id}>
-                {row}
+              <Link
+                href={isOngoing ? `/` : `/event/${p.eventid}`}
+                key={p.id}
+                passHref
+              >
+                <Box as="a" display="block">
+                  {row}
+                </Box>
               </Link>
             ) : (
               <Fragment key={p.id}>{row}</Fragment>

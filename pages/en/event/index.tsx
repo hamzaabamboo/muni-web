@@ -168,8 +168,11 @@ const AllEvents: FC<PageProps<AllEventsPageProps>> = ({
               <Link
                 href={isOngoing ? `/en` : `/en/event/${p.eventid}`}
                 key={p.id}
+                passHref
               >
-                {row}
+                <Box as="a" display="block">
+                  {row}
+                </Box>
               </Link>
             ) : (
               <Fragment key={p.id}>{row}</Fragment>
