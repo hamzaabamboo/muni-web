@@ -17,6 +17,9 @@ import { PageProps } from "types/PageProps";
 import { getAbsolutePath } from "utils/assets";
 
 const manager = createLocalStorageManager("color-mode");
+const DEFAULT_IMAGE = `https://hamzaabamboo.github.io${getAbsolutePath(
+  "/images/munihappy.png"
+)}`;
 
 function MyApp({
   Component,
@@ -53,9 +56,7 @@ function MyApp({
         {typeof image === "string" || !image ? (
           <meta
             property="og:image"
-            content={
-              (image as string) || getAbsolutePath("/images/munihappy.png")
-            }
+            content={(image as string) || DEFAULT_IMAGE}
           />
         ) : (
           image.map((i, idx) => {
@@ -67,13 +68,15 @@ function MyApp({
           content={description || "Munimunimunimunimuni"}
         />
 
-        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:card"
+          content={image ? "summary_large_image" : "summary"}
+        />
         <meta name="twitter:site" content="@HamP_punipuni" />
         <meta
           name="twitter:image:src"
           content={
-            (typeof image === "string" ? image : image?.[0]) ||
-            getAbsolutePath("/images/munihappy.png")
+            (typeof image === "string" ? image : image?.[0]) || DEFAULT_IMAGE
           }
         />
         <meta name="twitter:title" content={title || "Muni Web"} />
