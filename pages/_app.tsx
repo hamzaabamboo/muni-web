@@ -10,7 +10,6 @@ import { LeaderboardProvider } from "src/contexts/LeaderboardContext";
 import { ServerProvider } from "src/contexts/ServerProvider";
 import { ThemeProvider } from "src/contexts/ThemeContext";
 import theme from "src/theme";
-import { Fonts } from "src/theme/Fonts";
 import { PageProps } from "types/PageProps";
 import { getAbsolutePath } from "utils/assets";
 
@@ -88,7 +87,6 @@ function MyApp({
       <ThemeProvider defaultImage={backgroundImage}>
         <ChakraProvider colorModeManager={manager} theme={theme}>
           <ServerProvider server={server ?? "jp"}>
-            <Fonts />
             {!isStatic ? (
               <ComposeProviders
                 providers={[
