@@ -27,18 +27,19 @@ export const getMiniLeaderboardOverview = async (
     }))
     .map(fixWeirdNumbering);
 };
+
+export const getLeaderboardUrls = (server = "jp") =>
+  ["t20", "t50"].map((board) =>
+    getApiUrl(`/eventdata/${board}${server === "en" ? "?en=true" : ""}`)
+  );
+
 export const getLeaderboardData =
   (server = "jp") =>
   async (config?: LeaderboardConfig): Promise<Leaderboard> => {
     if (!config) {
-      const res = await Promise.all([
-        axios.get<Leaderboard>(
-          getApiUrl(`/eventdata/t20${server === "en" ? "?en=true" : ""}`)
-        ),
-        axios.get<Leaderboard>(
-          getApiUrl(`/eventdata/t50${server === "en" ? "?en=true" : ""}`)
-        ),
-      ]);
+      const res = await Promise.all(
+        getLeaderboardUrls(server).map((url) => axios.get<Leaderboard>(url))
+      );
       return res
         .map((e) => e.data)
         .reduce((acc, curr) => [...acc, ...curr])

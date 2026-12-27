@@ -1,6 +1,9 @@
 import { ChakraProvider, createLocalStorageManager } from "@chakra-ui/react";
+import { getEventUrl } from "api/events";
+import { getLeaderboardUrls } from "api/getLeaderboardData";
 import { Layout } from "components/Layout";
 import Head from "next/head";
+import Script from "next/script";
 import React from "react";
 import { ComposeProviders } from "src/contexts/ComposeProviders";
 import { EventProvider } from "src/contexts/EventContext";
@@ -30,6 +33,16 @@ function MyApp({
       <Head>
         <title>{title || "Muni Web"}</title>
         <link rel="icon" href={getAbsolutePath("/favicon.ico")} />
+        {!isStatic &&
+          [getEventUrl(server), ...getLeaderboardUrls(server)].map((url) => (
+            <link
+              key={url}
+              rel="preload"
+              as="fetch"
+              href={url}
+              crossOrigin="anonymous"
+            />
+          ))}
         <meta property="og:type" content={"website"} />
         <meta property="og:title" content={title || "Muni Web"} />
         <meta property="og:site_name" content={"Muni Web"} />
@@ -69,10 +82,6 @@ function MyApp({
           content={description || "Munimunimunimunimuni"}
         />
         <script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-30SD4N2YY8"
-        ></script>
-        <script
           dangerouslySetInnerHTML={{
             __html: `
             window.dataLayer = window.dataLayer || [];
@@ -84,6 +93,10 @@ function MyApp({
           }}
         />
       </Head>
+      <Script
+        src="https://www.googletagmanager.com/gtag/js?id=G-30SD4N2YY8"
+        strategy="lazyOnload"
+      />
       <ThemeProvider defaultImage={backgroundImage}>
         <ChakraProvider colorModeManager={manager} theme={theme}>
           <ServerProvider server={server ?? "jp"}>
