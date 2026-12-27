@@ -81,7 +81,7 @@ export const AfterEventLeaderboard: FC<LeaderboardProps> = ({
               <Td>
                 <Text
                   fontSize={smallMode ? "sm" : "md"}
-                  overflow={smallMode ? "ellipsis" : "unset"}
+                  overflowWrap={smallMode ? "anywhere" : "normal"}
                 >
                   {entry.name}
                 </Text>

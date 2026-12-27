@@ -10,6 +10,16 @@ const theme = extendTheme({
     body: "Rodin Pro, sans-serif",
     heading: "Rodin Pro, sans-serif",
   },
+  components: {
+    Table: {
+      sizes: {
+        sm: {
+          th: { px: [2, null, 4] },
+          td: { px: [2, null, 4] },
+        },
+      },
+    },
+  },
   config,
 });
 
