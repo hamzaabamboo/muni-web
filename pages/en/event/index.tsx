@@ -5,7 +5,7 @@ import axios from "axios";
 import { EventDetails } from "components/EventDetails";
 import { EventImage } from "components/EventImage";
 import { readdir } from "fs/promises";
-import { DateTime } from "luxon";
+import { useHydrated } from "hooks/useHydrated";
 import Link from "next/link";
 import { join } from "path";
 import { FC, Fragment, useMemo, useState } from "react";
@@ -20,6 +20,7 @@ interface AllEventsPageProps {
     noAssets: Event[];
     archived: number[];
   };
+  builtAt: number;
 }
 export const getStaticProps = async () => {
   const sigEvents = (
@@ -48,6 +49,7 @@ export const getStaticProps = async () => {
         ),
         archived
       },
+      builtAt: Date.now(),
       isStatic: true,
       head: {
         title: `Muni Web | All Events`
@@ -56,9 +58,13 @@ export const getStaticProps = async () => {
   };
 };
 const allEventTypes = ["Medley", "Poker", "Bingo", "Raid"];
-const AllEvents: FC<PageProps<AllEventsPageProps>> = ({ allEvents }) => {
+const AllEvents: FC<PageProps<AllEventsPageProps>> = ({
+  allEvents,
+  builtAt
+}) => {
   const { withData, withoutData, noAssets, archived } = allEvents;
   const [eventType, selectEventType] = useState<string>("All");
+  const now = useHydrated() ? Date.now() : builtAt;
 
   const withDataFiltered = useMemo(() => {
     if (eventType === "All") return withData;
@@ -109,12 +115,9 @@ const AllEvents: FC<PageProps<AllEventsPageProps>> = ({ allEvents }) => {
           ...noAssetsFiltered,
           ...withDataFiltered.map((a) => ({ ...a, assets: true }))
         ]
-          ?.filter(
-            (e) => DateTime.fromISO(e.startdate).diffNow().as("second") < 0
-          )
+          ?.filter((e) => Date.parse(e.startdate) < now)
           .map((p: Event & { assets?: boolean }) => {
-            const isOngoing =
-              DateTime.fromISO(p.enddate).diffNow().as("second") > 0;
+            const isOngoing = Date.parse(p.enddate) > now;
             const hasPage = isOngoing || archived.includes(p.eventid);
             const row = (
               <Flex
@@ -178,9 +181,7 @@ const AllEvents: FC<PageProps<AllEventsPageProps>> = ({ allEvents }) => {
       </Text>
       <Flex px={2} alignItems="stretch" flexDir="column">
         {withoutDataFiltered
-          ?.filter(
-            (e) => DateTime.fromISO(e.startdate).diffNow().as("second") < 0
-          )
+          ?.filter((e) => Date.parse(e.startdate) < now)
           .map((p) => {
             return (
               <Fragment key={p.id}>
